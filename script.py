@@ -1,15 +1,30 @@
+import re
 import csv
-# with open('data.csv', 'r') as csv_file:
+import qrcode
+import qrcode.image.svg
+with open('data.csv', 'r', encoding='utf-8-sig') as csv_file:
 
-#     csv_file_reader_obj = csv.DictReader(csv_file)
+    csv_file_reader_obj = csv.DictReader(csv_file, delimiter=';')
 
-#     for row in csv_file_reader_obj:
+    for row in csv_file_reader_obj:
 
-#         print(f"{row['Name']}, {row['Full Name']}, {row['Job Title']}, {row['Company Name']}, {row['Desk Phone']}.")
+        print(
+        row['Name'], 
+        row['Full Name'], 
+        row['Job Title'], 
+        row['Company name'], 
+        row['Desk Phone'],
+        row['Cellular'],
+        row['E-mail'],
+        row['Website'],
+        row['Address of the Office']
+        )
 
 
-with open('data.csv', encoding='utf-8') as f:
 
-    reader = csv.DictReader(f)
 
-    print(reader.fieldnames)
+factory = qrcode.image.svg.SvgPathImage
+
+img = qrcode.make(vcard, image_factory=factory)
+
+img.save("contact.svg")       
