@@ -4,124 +4,78 @@ import qrcode
 import qrcode.image.svg
 with open('data.csv', 'r', encoding='utf-8-sig') as csv_file:
 
-    vcard = csv.DictReader(csv_file, delimiter=';')
+    reader = csv.DictReader(csv_file, delimiter=';')
 
-    for row in vcard:
 
-        if row['Direct'] and row['Cellular A'] and not row['Cellular B']: 
-            #110
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL:+{row['Direct']}
-TEL;TYPE=CELL:+{row['Cellular A']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
-        
-        elif not row['Direct'] and row['Cellular A'] and row['Cellular B']:
-            #011
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL;TYPE=CELL:+{row['Cellular A']}
-TEL;TYPE=CELL:+{row['Cellular B']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
-        elif row['Direct'] and not row['Cellular A'] and not row['Cellular B']:
-            #100
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL:+{row['Direct']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
-        elif not row['Direct'] and not row['Cellular A'] and row['Cellular B']:
-            #001
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL;TYPE=CELL:+{row['Cellular B']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
-        elif not row['Direct'] and row['Cellular A'] and not row['Cellular B']:
-            #010
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL;TYPE=CELL:+{row['Cellular A']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
-        elif row['Direct'] and not row['Cellular A'] and row['Cellular B']:
-            #101
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL:+{row['Direct']}
-TEL;TYPE=CELL:+{row['Cellular B']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
+    for row in reader:
+    # Очищаем все ключи и значения от пробелов 
+    # и сохраняем ТОЛЬКО те поля, где есть данные
+        clean_row = {
+        key.strip(): val.strip() 
+        for key, val in row.items() 
+        if val.strip()
+        }
 
-        elif row['Direct'] and row['Cellular A'] and row['Cellular B']:
-            #111
-            raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-TEL:+{row['Direct']}
-TEL;TYPE=CELL:+{row['Cellular A']}
-TEL;TYPE=CELL:+{row['Cellular B']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
+    familyName = clean_row.get('Family Name')
+    givenName = clean_row.get('Given Name')
+    fullName = clean_row.get('Full Name')
+    jobTitle = clean_row.get('Job Title')
+    company = clean_row.get('Company')
+    direct = clean_row.get('Direct')
+    cell_a = clean_row.get('Cellular A')
+    cell_b = clean_row.get('Cellular B')
+    email = clean_row.get('Email')
+    url = clean_row.get('URL')
+    address = clean_row.get('Address')
 
-    else:
-        raw_vcard = f"""BEGIN:VCARD
-VERSION:3.0
-N:{row['Family Name']};{row['Given Name']};;;
-FN:{row['Full Name']} 
-TITLE:{row['Job Title']}
-ORG:{row['Company']}
-EMAIL:{row['Email']}
-URL;TYPE=WORK:{row['URL']}
-ADR;TYPE=WORK:;;{row['Address']};;;;
-END:VCARD"""
+
+ # 1. Начинаем vCard со стандартных обязательных полей
+vcard_lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0"
+]
+
+# 2. Добавляем имя (если есть хотя бы фамилия или имя)
+if familyName or givenName:
+    # Заменяем None на пустую строку, чтобы не вывелось "None"
+    f_name = familyName if familyName else ""
+    g_name = givenName if givenName else ""
+    vcard_lines.append(f"N:{f_name};{g_name};;;")
+
+if fullName:
+    vcard_lines.append(f"FN:{fullName}")
+
+# 3. Динамически добавляем остальные поля, ТОЛЬКО если они НЕ None и НЕ пустые
+if jobTitle:
+    vcard_lines.append(f"TITLE:{jobTitle}")
+if company:
+    vcard_lines.append(f"ORG:{company}")
+
+# Проверяем телефоны: добавляем ИСКЛЮЧИТЕЛЬНО если номер есть
+if direct:
+    vcard_lines.append(f"TEL:+{direct}")
+if cell_a:
+    vcard_lines.append(f"TEL;TYPE=CELL:+{cell_a}")
+if cell_b:
+    vcard_lines.append(f"TEL;TYPE=CELL:+{cell_b}")
+
+if email:
+    vcard_lines.append(f"EMAIL:{email}")
+if url:
+    vcard_lines.append(f"URL;TYPE=WORK:{url}")
+if address:
+    vcard_lines.append(f"ADR;TYPE=WORK:;;{address};;;;")
+
+# 4. Закрываем vCard
+vcard_lines.append("END:VCARD")
+
+# 5. Объединяем все строки через перенос строки \n
+vcard = "\n".join(vcard_lines)
+
 
 factory = qrcode.image.svg.SvgPathImage
 
-img = qrcode.make(raw_vcard, image_factory=factory)
+img = qrcode.make(vcard, image_factory=factory)
 
 filename = re.sub(r'[<>:"/\\|?*]', '_', row['Full Name'])
 
