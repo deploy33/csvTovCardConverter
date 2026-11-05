@@ -27,6 +27,15 @@ with open('data.csv', 'r', encoding='utf-8-sig') as csv_file:
         email = clean_row.get('Email')
         url = clean_row.get('URL')
         address = clean_row.get('Address')
+        city = clean_row.get('City')
+        country = clean_row.get('Country')
+
+        # Testing
+
+        print(f"PHONE A: {cell_a}")
+        print(f"PHONE B: {cell_b}")
+        print(f"City: {city}")
+        # End of testing
 
         # 3. Начинаем собирать vCard для ТЕКУЩЕГО сотрудника
         vcard_lines = [
@@ -59,10 +68,13 @@ with open('data.csv', 'r', encoding='utf-8-sig') as csv_file:
         if url:
             vcard_lines.append(f"URL;TYPE=WORK:{url}")
         if address:
-            vcard_lines.append(f"ADR;TYPE=WORK:;;{address};;;;")
+            vcard_lines.append(f"ADR;TYPE=WORK:;;{address};{city};;;{country}")
 
         vcard_lines.append("END:VCARD")
         vcard = "\n".join(vcard_lines)
+
+        # print TEST
+        print(vcard)
 
         # 4. Генерация QR-кода для ТЕКУЩЕГО сотрудника
         factory = qrcode.image.svg.SvgPathImage
